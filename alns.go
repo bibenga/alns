@@ -6,19 +6,19 @@ import (
 	"time"
 )
 
-type Listener func(outcome Outcome, cand State) error
+type Listener[S State] func(outcome Outcome, cand S) error
 
-type ALNS struct {
+type ALNS[S State] struct {
 	Logger            *slog.Logger
 	Rnd               *rand.Rand
 	CollectObjectives bool
-	Listener          Listener
-	DestroyOperators  []Operator
-	RepairOperators   []Operator
+	Listener          Listener[S]
+	DestroyOperators  []Operator[S]
+	RepairOperators   []Operator[S]
 }
 
-func NewAlns(rnd *rand.Rand, dOps, rOps []Operator) *ALNS {
-	return &ALNS{
+func NewAlns[S State](rnd *rand.Rand, dOps, rOps []Operator[S]) *ALNS[S] {
+	return &ALNS[S]{
 		Logger:            nil,
 		Rnd:               rnd,
 		CollectObjectives: false,
@@ -28,17 +28,17 @@ func NewAlns(rnd *rand.Rand, dOps, rOps []Operator) *ALNS {
 	}
 }
 
-func NewDefaultAlns(dOps, rOps []Operator) *ALNS {
+func NewDefaultAlns[S State](dOps, rOps []Operator[S]) *ALNS[S] {
 	return NewAlns(RuntimeRand, dOps, rOps)
 }
 
 // def iterate(initial_solution, select, accept, stop)
-func (a *ALNS) Iterate(
-	initSol State,
-	selectOp OperatorSelectionScheme,
-	accept AcceptanceCriterion,
-	stop StoppingCriterion,
-) (*Result, error) {
+func (a *ALNS[S]) Iterate(
+	initSol S,
+	selectOp OperatorSelectionScheme[S],
+	accept AcceptanceCriterion[S],
+	stop StoppingCriterion[S],
+) (*Result[S], error) {
 	if len(a.DestroyOperators) == 0 || len(a.RepairOperators) == 0 {
 		panic("Missing destroy or repair operators.")
 	}
@@ -108,22 +108,24 @@ func (a *ALNS) Iterate(
 			"best", best.Objective())
 	}
 
-	result := Result{
+	result := Result[S]{
 		BestState:  best,
 		Statistics: stats,
 	}
 	return &result, nil
 }
 
-func (a *ALNS) evalCand(accept AcceptanceCriterion, best, curr, cand State) (State, State, Outcome, error) {
+func (a *ALNS[S]) evalCand(accept AcceptanceCriterion[S], best, curr, cand S) (S, S, Outcome, error) {
 	outcome, err := a.determineOutcome(accept, best, curr, cand)
 	if err != nil {
-		return nil, nil, 0, err
+		var zero S
+		return zero, zero, 0, err
 	}
 
 	if a.Listener != nil {
 		if err := a.Listener(outcome, cand); err != nil {
-			return nil, nil, 0, err
+			var zero S
+			return zero, zero, 0, err
 		}
 	}
 
@@ -137,7 +139,7 @@ func (a *ALNS) evalCand(accept AcceptanceCriterion, best, curr, cand State) (Sta
 	}
 }
 
-func (a *ALNS) determineOutcome(accept AcceptanceCriterion, best, curr, cand State) (Outcome, error) {
+func (a *ALNS[S]) determineOutcome(accept AcceptanceCriterion[S], best, curr, cand S) (Outcome, error) {
 	outcome := Reject
 
 	if accepted, err := accept.Accept(a.Rnd, best, curr, cand); err != nil {

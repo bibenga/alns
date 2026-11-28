@@ -11,25 +11,25 @@ import (
 
 func TestIterate(t *testing.T) {
 	lastBest := rand.Float64()
-	initialSolution := testutil.FakeState{Value: lastBest}
+	initialSolution := &testutil.FakeState{Value: lastBest}
 
 	bestCount := 0
 	destroyCalled := 0
 
-	destroyOperators := []alns.Operator{
-		func(state alns.State, rnd *rand.Rand) (alns.State, error) {
+	destroyOperators := []alns.Operator[*testutil.FakeState]{
+		func(state *testutil.FakeState, rnd *rand.Rand) (*testutil.FakeState, error) {
 			destroyCalled++
-			current := state.(*testutil.FakeState)
+			current := state
 			destroyed := current.Clone()
 			return destroyed, nil
 		},
 	}
 
 	repairCalled := 0
-	repairOperators := []alns.Operator{
-		func(state alns.State, rnd *rand.Rand) (alns.State, error) {
+	repairOperators := []alns.Operator[*testutil.FakeState]{
+		func(state *testutil.FakeState, rnd *rand.Rand) (*testutil.FakeState, error) {
 			repairCalled++
-			current := state.(*testutil.FakeState)
+			current := state
 			current.Value = rand.Float64()
 			if current.Value < lastBest {
 				lastBest = current.Value
@@ -42,7 +42,7 @@ func TestIterate(t *testing.T) {
 	const total = 100
 
 	res, err := simple.Iterate(
-		&initialSolution,
+		initialSolution,
 		destroyOperators,
 		repairOperators,
 		[4]float64{3, 2, 1, 0.5},

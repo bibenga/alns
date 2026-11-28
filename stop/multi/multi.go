@@ -6,15 +6,15 @@ import (
 	"github.com/bibenga/alns"
 )
 
-type MultipleStoppingCriterions []alns.StoppingCriterion
+type MultipleStoppingCriterions[S alns.State] []alns.StoppingCriterion[S]
 
-var _ alns.StoppingCriterion = MultipleStoppingCriterions{}
+var _ alns.StoppingCriterion[alns.State] = MultipleStoppingCriterions[alns.State]{}
 
-func NewMultipleStoppingCriterions(criterions ...alns.StoppingCriterion) MultipleStoppingCriterions {
+func NewMultipleStoppingCriterions[S alns.State](criterions ...alns.StoppingCriterion[S]) MultipleStoppingCriterions[S] {
 	return criterions
 }
 
-func (s MultipleStoppingCriterions) IsDone(rnd *rand.Rand, best, current alns.State) (bool, error) {
+func (s MultipleStoppingCriterions[S]) IsDone(rnd *rand.Rand, best, current S) (bool, error) {
 	if len(s) == 0 {
 		panic("no criterias were specified")
 	}

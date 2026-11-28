@@ -2,4 +2,4 @@ package alns
 
 import "math/rand/v2"
 
-type Operator func(state State, rnd *rand.Rand) (State, error)
+type Operator[S State] func(state S, rnd *rand.Rand) (S, error)

@@ -7,7 +7,7 @@ import (
 	"github.com/bibenga/alns"
 )
 
-type LateAcceptanceHillClimbing struct {
+type LateAcceptanceHillClimbing[S alns.State] struct {
 	LookbackPeriod int
 	Greedy         bool
 	BetterHistory  bool
@@ -17,13 +17,13 @@ type LateAcceptanceHillClimbing struct {
 	size    int
 }
 
-var _ alns.AcceptanceCriterion = &LateAcceptanceHillClimbing{}
+var _ alns.AcceptanceCriterion[alns.State] = &LateAcceptanceHillClimbing[alns.State]{}
 
-func NewLateAcceptanceHillClimbing(
+func NewLateAcceptanceHillClimbing[S alns.State](
 	lookbackPeriod int,
 	greedy bool,
 	betterHistory bool,
-) (*LateAcceptanceHillClimbing, error) {
+) (*LateAcceptanceHillClimbing[S], error) {
 	if lookbackPeriod < 0 {
 		return nil, errors.New("lookbackPeriod must be a non-negative integer")
 	}
@@ -31,7 +31,7 @@ func NewLateAcceptanceHillClimbing(
 	if lookbackPeriod > 0 {
 		buf = make([]float64, lookbackPeriod)
 	}
-	return &LateAcceptanceHillClimbing{
+	return &LateAcceptanceHillClimbing[S]{
 		LookbackPeriod: lookbackPeriod,
 		Greedy:         greedy,
 		BetterHistory:  betterHistory,
@@ -39,7 +39,7 @@ func NewLateAcceptanceHillClimbing(
 	}, nil
 }
 
-func (l *LateAcceptanceHillClimbing) Accept(rnd *rand.Rand, best, current, candidate alns.State) (bool, error) {
+func (l *LateAcceptanceHillClimbing[S]) Accept(rnd *rand.Rand, best, current, candidate S) (bool, error) {
 	candObj := candidate.Objective()
 	currObj := current.Objective()
 
@@ -64,7 +64,7 @@ func (l *LateAcceptanceHillClimbing) Accept(rnd *rand.Rand, best, current, candi
 	return res, nil
 }
 
-func (l *LateAcceptanceHillClimbing) push(v float64) {
+func (l *LateAcceptanceHillClimbing[S]) push(v float64) {
 	if l.LookbackPeriod == 0 {
 		return
 	}
@@ -77,6 +77,6 @@ func (l *LateAcceptanceHillClimbing) push(v float64) {
 	}
 }
 
-func (l *LateAcceptanceHillClimbing) oldest() float64 {
+func (l *LateAcceptanceHillClimbing[S]) oldest() float64 {
 	return l.history[l.head]
 }

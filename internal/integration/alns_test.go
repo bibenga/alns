@@ -14,17 +14,17 @@ import (
 func TestAlns(t *testing.T) {
 	const total = 10000
 
-	opSelect, err := roulettewheel.NewRouletteWheel([4]float64{3, 2, 1, 0.5}, 0.8, 1, 1, nil)
+	opSelect, err := roulettewheel.NewRouletteWheel[*testutil.FakeState]([4]float64{3, 2, 1, 0.5}, 0.8, 1, 1, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
-	accept := hillclimbing.NewHillClimbing()
-	stop := maxiterations.NewMaxIterations(total)
+	accept := hillclimbing.NewHillClimbing[*testutil.FakeState]()
+	stop := maxiterations.NewMaxIterations[*testutil.FakeState](total)
 
 	lastBest := rand.Float64()
 	initSol := testutil.NewFakeState(lastBest)
 
-	a := alns.ALNS{
+	a := alns.ALNS[*testutil.FakeState]{
 		Rnd:               alns.RuntimeRand,
 		CollectObjectives: true,
 	}
@@ -32,9 +32,9 @@ func TestAlns(t *testing.T) {
 	bestCount := uint(0)
 	destroyCalled := uint(0)
 	a.DestroyOperators = append(a.DestroyOperators,
-		func(state alns.State, rnd *rand.Rand) (alns.State, error) {
+		func(state *testutil.FakeState, rnd *rand.Rand) (*testutil.FakeState, error) {
 			destroyCalled++
-			current := state.(*testutil.FakeState)
+			current := state
 			destroyed := current.Clone()
 			return destroyed, nil
 		},
@@ -42,9 +42,9 @@ func TestAlns(t *testing.T) {
 
 	repairCalled := 0
 	a.RepairOperators = append(a.RepairOperators,
-		func(state alns.State, rnd *rand.Rand) (alns.State, error) {
+		func(state *testutil.FakeState, rnd *rand.Rand) (*testutil.FakeState, error) {
 			repairCalled++
-			current := state.(*testutil.FakeState)
+			current := state
 			current.Value = rand.Float64()
 			if current.Value < lastBest {
 				lastBest = current.Value
@@ -54,7 +54,7 @@ func TestAlns(t *testing.T) {
 		},
 	)
 
-	res, err := a.Iterate(&initSol, &opSelect, &accept, &stop)
+	res, err := a.Iterate(initSol, &opSelect, &accept, &stop)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -84,19 +84,19 @@ func TestAlns(t *testing.T) {
 }
 
 func TestAlnsCollectObjectives(t *testing.T) {
-	solve := func(collectObjectives bool) *alns.Result {
-		opSelect, _ := roulettewheel.NewRouletteWheel([4]float64{3, 2, 1, 0.5}, 0.8, 1, 1, nil)
-		accept := hillclimbing.NewHillClimbing()
-		stop := maxiterations.MaxIterations{MaxIterations: 10}
-		initSol := testutil.FakeState{Value: 1}
-		a := alns.ALNS{
+	solve := func(collectObjectives bool) *alns.Result[*testutil.FakeState] {
+		opSelect, _ := roulettewheel.NewRouletteWheel[*testutil.FakeState]([4]float64{3, 2, 1, 0.5}, 0.8, 1, 1, nil)
+		accept := hillclimbing.NewHillClimbing[*testutil.FakeState]()
+		stop := maxiterations.MaxIterations[*testutil.FakeState]{MaxIterations: 10}
+		initSol := &testutil.FakeState{Value: 1}
+		a := alns.ALNS[*testutil.FakeState]{
 			Rnd:               rand.New(rand.NewPCG(1, 2)),
 			CollectObjectives: collectObjectives,
-			DestroyOperators: []alns.Operator{
-				func(state alns.State, rnd *rand.Rand) (alns.State, error) { return state, nil },
+			DestroyOperators: []alns.Operator[*testutil.FakeState]{
+				func(state *testutil.FakeState, rnd *rand.Rand) (*testutil.FakeState, error) { return state, nil },
 			},
-			RepairOperators: []alns.Operator{
-				func(state alns.State, rnd *rand.Rand) (alns.State, error) { return state, nil },
+			RepairOperators: []alns.Operator[*testutil.FakeState]{
+				func(state *testutil.FakeState, rnd *rand.Rand) (*testutil.FakeState, error) { return state, nil },
 			},
 		}
 		res, err := a.Iterate(initSol, &opSelect, &accept, &stop)

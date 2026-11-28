@@ -6,20 +6,20 @@ import (
 	"github.com/bibenga/alns"
 )
 
-type MaxIterations struct {
+type MaxIterations[S alns.State] struct {
 	MaxIterations    int
 	currentIteration int
 }
 
-var _ alns.StoppingCriterion = &MaxIterations{}
+var _ alns.StoppingCriterion[alns.State] = &MaxIterations[alns.State]{}
 
-func NewMaxIterations(maxIterations int) MaxIterations {
-	return MaxIterations{
+func NewMaxIterations[S alns.State](maxIterations int) MaxIterations[S] {
+	return MaxIterations[S]{
 		MaxIterations: maxIterations,
 	}
 }
 
-func (s *MaxIterations) IsDone(rnd *rand.Rand, best, current alns.State) (bool, error) {
+func (s *MaxIterations[S]) IsDone(rnd *rand.Rand, best, current S) (bool, error) {
 	s.currentIteration++
 	return s.currentIteration > s.MaxIterations, nil
 }

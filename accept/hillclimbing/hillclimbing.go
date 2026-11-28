@@ -6,15 +6,15 @@ import (
 	"github.com/bibenga/alns"
 )
 
-type HillClimbing struct {
+type HillClimbing[S alns.State] struct {
 }
 
-var _ alns.AcceptanceCriterion = &HillClimbing{}
+var _ alns.AcceptanceCriterion[alns.State] = &HillClimbing[alns.State]{}
 
-func NewHillClimbing() HillClimbing {
-	return HillClimbing{}
+func NewHillClimbing[S alns.State]() HillClimbing[S] {
+	return HillClimbing[S]{}
 }
 
-func (a *HillClimbing) Accept(rnd *rand.Rand, best, current, candidate alns.State) (bool, error) {
+func (a *HillClimbing[S]) Accept(rnd *rand.Rand, best, current, candidate S) (bool, error) {
 	return candidate.Objective() <= current.Objective(), nil
 }

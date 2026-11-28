@@ -7,19 +7,19 @@ import (
 	"github.com/bibenga/alns"
 )
 
-type Context struct {
+type Context[S alns.State] struct {
 	Context context.Context
 }
 
-var _ alns.StoppingCriterion = &Context{}
+var _ alns.StoppingCriterion[alns.State] = &Context[alns.State]{}
 
-func NewContext(context context.Context) Context {
-	return Context{
+func NewContext[S alns.State](context context.Context) Context[S] {
+	return Context[S]{
 		Context: context,
 	}
 }
 
-func (s *Context) IsDone(rnd *rand.Rand, best, current alns.State) (bool, error) {
+func (s *Context[S]) IsDone(rnd *rand.Rand, best, current S) (bool, error) {
 	select {
 	case <-s.Context.Done():
 		return true, nil

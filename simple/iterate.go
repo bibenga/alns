@@ -7,15 +7,15 @@ import (
 	"github.com/bibenga/alns/stop/maxiterations"
 )
 
-func Iterate(
-	initial alns.State,
-	destroyOperators []alns.Operator,
-	repairOperators []alns.Operator,
+func Iterate[S alns.State](
+	initial S,
+	destroyOperators []alns.Operator[S],
+	repairOperators []alns.Operator[S],
 	scores [4]float64, // scores for RouletteWheel
 	decay float64, // decay for RouletteWheel
 	maxIterations int, // maxIterations for MaxIterations
-) (*alns.Result, error) {
-	selector, err := roulettewheel.NewRouletteWheel(
+) (*alns.Result[S], error) {
+	selector, err := roulettewheel.NewRouletteWheel[S](
 		scores,
 		decay,
 		len(destroyOperators),
@@ -25,8 +25,8 @@ func Iterate(
 	if err != nil {
 		return nil, err
 	}
-	acceptor := hillclimbing.NewHillClimbing()
-	stop := maxiterations.NewMaxIterations(maxIterations)
-	solver := alns.NewDefaultAlns(destroyOperators, repairOperators)
+	acceptor := hillclimbing.NewHillClimbing[S]()
+	stop := maxiterations.NewMaxIterations[S](maxIterations)
+	solver := alns.NewDefaultAlns[S](destroyOperators, repairOperators)
 	return solver.Iterate(initial, &selector, &acceptor, &stop)
 }

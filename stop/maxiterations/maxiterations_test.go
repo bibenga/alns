@@ -2,10 +2,14 @@ package maxiterations
 
 import (
 	"testing"
+
+	"github.com/bibenga/alns/internal/testutil"
 )
 
 func TestMaxIterations(t *testing.T) {
-	stop := MaxIterations{MaxIterations: 10}
+	stop := MaxIterations[*testutil.FakeState]{
+		MaxIterations: 10,
+	}
 
 	i := 0
 	for {

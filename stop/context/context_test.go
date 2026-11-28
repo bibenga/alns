@@ -4,13 +4,17 @@ import (
 	"context"
 	"testing"
 	"time"
+
+	"github.com/bibenga/alns/internal/testutil"
 )
 
 func TestContext(t *testing.T) {
 	ctx, cancel := context.WithTimeout(context.Background(), 100*time.Millisecond)
 	defer cancel()
 
-	stop := Context{Context: ctx}
+	stop := Context[*testutil.FakeState]{
+		Context: ctx,
+	}
 
 	started := time.Now()
 	for {

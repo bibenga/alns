@@ -6,22 +6,22 @@ import (
 	"github.com/bibenga/alns"
 )
 
-type NoImprovement struct {
+type NoImprovement[S alns.State] struct {
 	MaxIterations int
 	counter       int
 	isInitialized bool
 	target        float64
 }
 
-var _ alns.StoppingCriterion = &NoImprovement{}
+var _ alns.StoppingCriterion[alns.State] = &NoImprovement[alns.State]{}
 
-func NewNoImprovement(maxIterations int) NoImprovement {
-	return NoImprovement{
+func NewNoImprovement[S alns.State](maxIterations int) NoImprovement[S] {
+	return NoImprovement[S]{
 		MaxIterations: maxIterations,
 	}
 }
 
-func (s *NoImprovement) IsDone(rnd *rand.Rand, best, current alns.State) (bool, error) {
+func (s *NoImprovement[S]) IsDone(rnd *rand.Rand, best, current S) (bool, error) {
 	if !s.isInitialized || best.Objective() < s.target {
 		s.isInitialized = true
 		s.target = best.Objective()
