@@ -63,16 +63,16 @@ func (a *ALNS[S]) Iterate(
 		} else if done {
 			break
 		}
+
 		dIdx, rIdx, err := selectOp.Select(a.Rnd, best, curr)
 		if err != nil {
 			return nil, err
 		}
-		destroyOp := a.DestroyOperators[dIdx]
-		repairOp := a.RepairOperators[rIdx]
-
 		if a.Logger != nil {
 			a.Logger.Debug("Selected operators", "destroy", dIdx, "repair", rIdx)
 		}
+		destroyOp := a.DestroyOperators[dIdx]
+		repairOp := a.RepairOperators[rIdx]
 
 		destroyed, err := destroyOp(curr, a.Rnd)
 		if err != nil {
