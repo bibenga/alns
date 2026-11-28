@@ -2,7 +2,6 @@ package math
 
 import (
 	"math/rand/v2"
-	"time"
 )
 
 func WeightedRandomIndex(rnd *rand.Rand, weights []float64) int {
