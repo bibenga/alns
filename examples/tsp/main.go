@@ -270,8 +270,8 @@ func euclidean(x1, y1, x2, y2 float64) float64 {
 }
 
 type TspState struct {
-	nodes     []int
-	dists     [][]float64
+	nodes     []int       // constant
+	dists     [][]float64 // constant
 	edges     map[int]int // from -> to
 	objective float64
 }
