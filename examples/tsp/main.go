@@ -270,8 +270,8 @@ func euclidean(x1, y1, x2, y2 float64) float64 {
 
 type TspState struct {
 	nodes     []int
-	edges     map[int]int
 	dists     [][]float64
+	edges     map[int]int // from -> to
 	objective float64
 }
 
@@ -280,8 +280,8 @@ var _ alns.State = &TspState{}
 func NewTspState(nodes []int, edges map[int]int, dists [][]float64) *TspState {
 	return &TspState{
 		nodes:     nodes,
-		edges:     edges,
 		dists:     dists,
+		edges:     edges,
 		objective: math.NaN(),
 	}
 }
@@ -289,15 +289,14 @@ func NewTspState(nodes []int, edges map[int]int, dists [][]float64) *TspState {
 func (s *TspState) Clone() *TspState {
 	return &TspState{
 		nodes:     s.nodes,
-		edges:     maps.Clone(s.edges),
 		dists:     s.dists,
+		edges:     maps.Clone(s.edges),
 		objective: math.NaN(),
 	}
 }
 
 func (s *TspState) Objective() float64 {
 	// Iteration over a map does not have a stable order :(
-
 	// if math.IsNaN(s.objective) {
 	// 	v := 0.0
 	// 	for from, to := range s.edges {
