@@ -109,7 +109,7 @@ func (a *ALNS[S]) Iterate(
 	}
 
 	result := Result[S]{
-		BestState:  best,
+		Best:       best,
 		Statistics: stats,
 	}
 	return &result, nil
@@ -119,13 +119,13 @@ func (a *ALNS[S]) evalCand(accept AcceptanceCriterion[S], best, curr, cand S) (S
 	outcome, err := a.determineOutcome(accept, best, curr, cand)
 	if err != nil {
 		var zero S
-		return zero, zero, 0, err
+		return zero, zero, Reject, err
 	}
 
 	if a.Listener != nil {
 		if err := a.Listener(outcome, cand); err != nil {
 			var zero S
-			return zero, zero, 0, err
+			return zero, zero, Reject, err
 		}
 	}
 
