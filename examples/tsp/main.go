@@ -92,7 +92,7 @@ func main() {
 	}
 
 	// print result
-	stat, best := result.Statistics, result.Best
+	best, stat := result.Best, result.Statistics
 
 	fmt.Printf("best solution: %.4f\n", best.Objective())
 
