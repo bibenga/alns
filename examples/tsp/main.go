@@ -78,13 +78,15 @@ func main() {
 	if err != nil {
 		panic(err)
 	}
+
 	accept := hillclimbing.NewHillClimbing[*TspState]()
-	// stop := maxruntime.MaxRuntime{MaxRuntime: 2 * time.Second}
+
+	// stop := &maxruntime.MaxRuntime{MaxRuntime: 2 * time.Second}
 	stop := maxiterations.NewMaxIterations[*TspState](2000)
 
 	a := alns.NewAlns(rnd, destroyOperators, repairOperators)
 
-	result, err := a.Iterate(initSol, &sel, &accept, &stop)
+	result, err := a.Iterate(initSol, sel, accept, stop)
 	if err != nil {
 		panic(err)
 	}

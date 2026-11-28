@@ -13,8 +13,8 @@ type Context[S alns.State] struct {
 
 var _ alns.StoppingCriterion[alns.State] = &Context[alns.State]{}
 
-func NewContext[S alns.State](context context.Context) Context[S] {
-	return Context[S]{
+func NewContext[S alns.State](context context.Context) *Context[S] {
+	return &Context[S]{
 		Context: context,
 	}
 }

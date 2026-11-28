@@ -29,7 +29,7 @@ func NewRouletteWheel[S alns.State](
 	numDestroy int,
 	numRepair int,
 	opCoupling [][]bool,
-) (RouletteWheel[S], error) {
+) (*RouletteWheel[S], error) {
 	r := RouletteWheel[S]{
 		scores:     scores,
 		decay:      decay,
@@ -50,9 +50,9 @@ func NewRouletteWheel[S alns.State](
 		r.rWeights[i] = 1
 	}
 	if err := r.validate(); err != nil {
-		return RouletteWheel[S]{}, err
+		return nil, err
 	}
-	return r, nil
+	return &r, nil
 }
 
 func (s *RouletteWheel[S]) validate() error {

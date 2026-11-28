@@ -13,8 +13,8 @@ type MaxIterations[S alns.State] struct {
 
 var _ alns.StoppingCriterion[alns.State] = &MaxIterations[alns.State]{}
 
-func NewMaxIterations[S alns.State](maxIterations int) MaxIterations[S] {
-	return MaxIterations[S]{
+func NewMaxIterations[S alns.State](maxIterations int) *MaxIterations[S] {
+	return &MaxIterations[S]{
 		MaxIterations: maxIterations,
 	}
 }

@@ -14,8 +14,8 @@ type MaxRuntime[S alns.State] struct {
 
 var _ alns.StoppingCriterion[alns.State] = &MaxRuntime[alns.State]{}
 
-func NewMaxRuntime[S alns.State](maxRuntime time.Duration) MaxRuntime[S] {
-	return MaxRuntime[S]{
+func NewMaxRuntime[S alns.State](maxRuntime time.Duration) *MaxRuntime[S] {
+	return &MaxRuntime[S]{
 		MaxRuntime: maxRuntime,
 	}
 }

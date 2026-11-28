@@ -54,7 +54,7 @@ func TestAlns(t *testing.T) {
 		},
 	)
 
-	res, err := a.Iterate(initSol, &opSelect, &accept, &stop)
+	res, err := a.Iterate(initSol, opSelect, accept, stop)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -99,7 +99,7 @@ func TestAlnsCollectObjectives(t *testing.T) {
 				func(state *testutil.FakeState, rnd *rand.Rand) (*testutil.FakeState, error) { return state, nil },
 			},
 		}
-		res, err := a.Iterate(initSol, &opSelect, &accept, &stop)
+		res, err := a.Iterate(initSol, opSelect, accept, &stop)
 		if err != nil {
 			t.Fatal(err)
 		}

@@ -15,8 +15,8 @@ type NoImprovement[S alns.State] struct {
 
 var _ alns.StoppingCriterion[alns.State] = &NoImprovement[alns.State]{}
 
-func NewNoImprovement[S alns.State](maxIterations int) NoImprovement[S] {
-	return NoImprovement[S]{
+func NewNoImprovement[S alns.State](maxIterations int) *NoImprovement[S] {
+	return &NoImprovement[S]{
 		MaxIterations: maxIterations,
 	}
 }

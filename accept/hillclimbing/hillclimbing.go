@@ -15,6 +15,6 @@ func NewHillClimbing[S alns.State]() HillClimbing[S] {
 	return HillClimbing[S]{}
 }
 
-func (a *HillClimbing[S]) Accept(rnd *rand.Rand, best, current, candidate S) (bool, error) {
+func (a HillClimbing[S]) Accept(rnd *rand.Rand, best, current, candidate S) (bool, error) {
 	return candidate.Objective() <= current.Objective(), nil
 }

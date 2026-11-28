@@ -11,6 +11,9 @@ type MultipleStoppingCriterions[S alns.State] []alns.StoppingCriterion[S]
 var _ alns.StoppingCriterion[alns.State] = MultipleStoppingCriterions[alns.State]{}
 
 func NewMultipleStoppingCriterions[S alns.State](criterions ...alns.StoppingCriterion[S]) MultipleStoppingCriterions[S] {
+	if len(criterions) == 0 {
+		panic("no criterias were specified")
+	}
 	return criterions
 }
 
