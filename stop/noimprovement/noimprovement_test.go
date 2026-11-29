@@ -9,11 +9,11 @@ import (
 
 func TestNoImprovement(t *testing.T) {
 	t.Run("Simple", func(t *testing.T) {
-		stop := NoImprovement{
+		stop := NoImprovement[*testutil.FakeState]{
 			MaxIterations: 10,
 		}
-		best := testutil.FakeState{Value: 1}
-		curr := testutil.FakeState{Value: 1}
+		best := &testutil.FakeState{Value: 1}
+		curr := &testutil.FakeState{Value: 1}
 		i := 0
 		for {
 			if done, err := stop.IsDone(nil, best, curr); err != nil {
@@ -32,11 +32,11 @@ func TestNoImprovement(t *testing.T) {
 	})
 
 	t.Run("SimulatedDecrease", func(t *testing.T) {
-		stop := NoImprovement{
+		stop := NoImprovement[*testutil.FakeState]{
 			MaxIterations: 10,
 		}
-		best := testutil.FakeState{Value: 100}
-		curr := testutil.FakeState{Value: 100}
+		best := &testutil.FakeState{Value: 100}
+		curr := &testutil.FakeState{Value: 100}
 		i := 0
 		for {
 			if done, err := stop.IsDone(nil, best, curr); err != nil {

@@ -11,7 +11,7 @@ func TestRaisesInvalidLookbackPeriod(t *testing.T) {
 	cases := []int{-1}
 	for _, lp := range cases {
 		t.Run(fmt.Sprintf("lookback_period=%d", lp), func(t *testing.T) {
-			_, err := NewLateAcceptanceHillClimbing(lp, false, false)
+			_, err := NewLateAcceptanceHillClimbing[*testutil.FakeState](lp, false, false)
 			if err == nil {
 				t.Errorf("expected error for lookback_period=%d, got nil", lp)
 			}
@@ -34,7 +34,7 @@ func TestProperties(t *testing.T) {
 		t.Run(
 			fmt.Sprintf("lookback=%d/greedy=%v/betterHistory=%v", tc.lookbackPeriod, tc.greedy, tc.betterHistory),
 			func(t *testing.T) {
-				lahc, err := NewLateAcceptanceHillClimbing(tc.lookbackPeriod, tc.greedy, tc.betterHistory)
+				lahc, err := NewLateAcceptanceHillClimbing[*testutil.FakeState](tc.lookbackPeriod, tc.greedy, tc.betterHistory)
 				if err != nil {
 					t.Fatalf("unexpected error: %v", err)
 				}
@@ -63,7 +63,7 @@ func TestZeroLookbackPeriod(t *testing.T) {
 		t.Run(
 			fmt.Sprintf("greedy=%v/betterHistory=%v", tc.greedy, tc.betterHistory),
 			func(t *testing.T) {
-				lahc, _ := NewLateAcceptanceHillClimbing(0, tc.greedy, tc.betterHistory)
+				lahc, _ := NewLateAcceptanceHillClimbing[*testutil.FakeState](0, tc.greedy, tc.betterHistory)
 
 				accept, err := lahc.Accept(nil, testutil.Zero(), testutil.Two(), testutil.One())
 				if err != nil || !accept {
@@ -91,7 +91,7 @@ func TestAccept(t *testing.T) {
 		t.Run(
 			fmt.Sprintf("lookback=%d", lp),
 			func(t *testing.T) {
-				lahc, _ := NewLateAcceptanceHillClimbing(lp, false, false)
+				lahc, _ := NewLateAcceptanceHillClimbing[*testutil.FakeState](lp, false, false)
 
 				ok, err := lahc.Accept(nil, testutil.Zero(), testutil.Two(), testutil.One())
 				if err != nil || !ok {
@@ -114,7 +114,7 @@ func TestReject(t *testing.T) {
 		t.Run(
 			fmt.Sprintf("lookback=%d", lp),
 			func(t *testing.T) {
-				lahc, _ := NewLateAcceptanceHillClimbing(lp, false, false)
+				lahc, _ := NewLateAcceptanceHillClimbing[*testutil.FakeState](lp, false, false)
 
 				for i := range lp {
 					ok, err := lahc.Accept(nil, testutil.Zero(), testutil.One(), testutil.Zero())
@@ -138,7 +138,7 @@ func TestGreedyAccept(t *testing.T) {
 		t.Run(
 			fmt.Sprintf("lookback=%d", lp),
 			func(t *testing.T) {
-				lahc, _ := NewLateAcceptanceHillClimbing(lp, true, false)
+				lahc, _ := NewLateAcceptanceHillClimbing[*testutil.FakeState](lp, true, false)
 
 				ok, err := lahc.Accept(nil, testutil.Zero(), testutil.Zero(), testutil.Two())
 				if err != nil || ok {
@@ -157,7 +157,7 @@ func TestGreedyAccept(t *testing.T) {
 }
 
 func TestBetterHistorySmallExample(t *testing.T) {
-	lahc, _ := NewLateAcceptanceHillClimbing(1, false, true)
+	lahc, _ := NewLateAcceptanceHillClimbing[*testutil.FakeState](1, false, true)
 
 	ok, err := lahc.Accept(nil, testutil.Zero(), testutil.One(), testutil.Zero())
 	if err != nil || !ok {
@@ -186,7 +186,7 @@ func TestBetterHistoryReject(t *testing.T) {
 		t.Run(
 			fmt.Sprintf("lookback=%d", lp),
 			func(t *testing.T) {
-				lahc, _ := NewLateAcceptanceHillClimbing(lp, false, true)
+				lahc, _ := NewLateAcceptanceHillClimbing[*testutil.FakeState](lp, false, true)
 
 				for i := range lp {
 					ok, err := lahc.Accept(nil, testutil.Zero(), testutil.One(), testutil.Two())
@@ -214,7 +214,7 @@ func TestBetterHistoryReject(t *testing.T) {
 }
 
 func TestFullExample(t *testing.T) {
-	lahc, _ := NewLateAcceptanceHillClimbing(1, true, true)
+	lahc, _ := NewLateAcceptanceHillClimbing[*testutil.FakeState](1, true, true)
 
 	// Iteration 1: candidate(1) vs current(2); store current in history.
 	ok, err := lahc.Accept(nil, testutil.Zero(), testutil.Two(), testutil.One())

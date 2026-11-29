@@ -13,8 +13,10 @@ type Statistics struct {
 	RepairOperatorCounts  []OperatorCounts  // the repair operator counts
 }
 
-func newStatistics(numDestroy, numRepair int) Statistics {
-	return Statistics{
+func newStatistics(numDestroy, numRepair int) *Statistics {
+	return &Statistics{
+		IterationCount:        0,
+		TotalRuntime:          0,
 		Objectives:            make([]ObjectiveRecord, 0, 128),
 		DestroyOperatorCounts: make([]OperatorCounts, numDestroy),
 		RepairOperatorCounts:  make([]OperatorCounts, numRepair),

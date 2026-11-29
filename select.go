@@ -4,7 +4,7 @@ import (
 	"math/rand/v2"
 )
 
-type OperatorSelectionScheme interface {
-	Select(rnd *rand.Rand, best, current State) (deleteOpIndx, repairOpIndx int, err error)
-	Update(candidate State, deleteOpIndx, repairOpIndx int, outcome Outcome) error
+type OperatorSelectionScheme[S State] interface {
+	Select(rnd *rand.Rand, best, current S) (deleteOpIndx, repairOpIndx int, err error)
+	Update(candidate S, deleteOpIndx, repairOpIndx int, outcome Outcome) error
 }

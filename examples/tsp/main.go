@@ -54,21 +54,21 @@ func main() {
 
 	// var initSol alns.State
 	initSol := NewTspState(nodes, map[int]int{}, dists)
-	if initSolG, err := greedyRepair(initSol, rnd); err != nil {
+	if state, err := greedyRepair(initSol, rnd); err != nil {
 		panic(err)
 	} else {
-		initSol = initSolG.(*TspState)
+		initSol = state
 	}
 
 	fmt.Println("optimal solution: 564")
 	fmt.Printf("initial solution: %.4f\n", initSol.Objective())
 
 	destroyOperatorNames := []string{"randomRemoval", "pathRemoval", "worstRemoval"}
-	destroyOperators := []alns.Operator{randomRemoval, pathRemoval, worstRemoval}
+	destroyOperators := []alns.Operator[*TspState]{randomRemoval, pathRemoval, worstRemoval}
 	repairOperatorNames := []string{"greedyRepair"}
-	repairOperators := []alns.Operator{greedyRepair}
+	repairOperators := []alns.Operator[*TspState]{greedyRepair}
 
-	sel, err := roulettewheel.NewRouletteWheel(
+	sel, err := roulettewheel.NewRouletteWheel[*TspState](
 		[4]float64{3, 2, 1, 0.5},
 		0.8,
 		len(destroyOperators),
@@ -78,20 +78,21 @@ func main() {
 	if err != nil {
 		panic(err)
 	}
-	accept := hillclimbing.NewHillClimbing()
-	// stop := maxruntime.MaxRuntime{MaxRuntime: 2 * time.Second}
-	stop := maxiterations.NewMaxIterations(2000)
+
+	accept := hillclimbing.NewHillClimbing[*TspState]()
+
+	// stop := &maxruntime.MaxRuntime{MaxRuntime: 2 * time.Second}
+	stop := maxiterations.NewMaxIterations[*TspState](2000)
 
 	a := alns.NewAlns(rnd, destroyOperators, repairOperators)
 
-	result, err := a.Iterate(initSol, &sel, &accept, &stop)
+	result, err := a.Iterate(initSol, sel, accept, stop)
 	if err != nil {
 		panic(err)
 	}
 
 	// print result
-	stat := &result.Statistics
-	best := result.BestState.(*TspState)
+	best, stat := result.Best, result.Statistics
 
 	fmt.Printf("best solution: %.4f\n", best.Objective())
 
@@ -269,8 +270,8 @@ func euclidean(x1, y1, x2, y2 float64) float64 {
 }
 
 type TspState struct {
-	nodes     []int
-	dists     [][]float64
+	nodes     []int       // constant
+	dists     [][]float64 // constant
 	edges     map[int]int // from -> to
 	objective float64
 }
@@ -322,8 +323,8 @@ func (s *TspState) Objective() float64 {
 	return s.objective
 }
 
-func greedyRepair(state alns.State, rnd *rand.Rand) (alns.State, error) {
-	current := state.(*TspState)
+func greedyRepair(state *TspState, rnd *rand.Rand) (*TspState, error) {
+	current := state
 
 	visited := make([]bool, len(current.nodes))
 	for _, v := range current.edges {
@@ -394,8 +395,8 @@ func edgesToRemove(state *TspState) int {
 	return n
 }
 
-func randomRemoval(state alns.State, rnd *rand.Rand) (alns.State, error) {
-	destroyed := state.(*TspState).Clone()
+func randomRemoval(state *TspState, rnd *rand.Rand) (*TspState, error) {
+	destroyed := state.Clone()
 
 	toRemove := edgesToRemove(destroyed)
 
@@ -412,8 +413,8 @@ func randomRemoval(state alns.State, rnd *rand.Rand) (alns.State, error) {
 	return destroyed, nil
 }
 
-func pathRemoval(state alns.State, rnd *rand.Rand) (alns.State, error) {
-	destroyed := state.(*TspState).Clone()
+func pathRemoval(state *TspState, rnd *rand.Rand) (*TspState, error) {
+	destroyed := state.Clone()
 
 	nodeIdx := rnd.IntN(len(destroyed.nodes))
 	node := destroyed.nodes[nodeIdx]
@@ -429,8 +430,8 @@ func pathRemoval(state alns.State, rnd *rand.Rand) (alns.State, error) {
 	return destroyed, nil
 }
 
-func worstRemoval(state alns.State, rnd *rand.Rand) (alns.State, error) {
-	destroyed := state.(*TspState).Clone()
+func worstRemoval(state *TspState, rnd *rand.Rand) (*TspState, error) {
+	destroyed := state.Clone()
 
 	worstEdges := slices.Clone(destroyed.nodes)
 	slices.SortFunc(worstEdges, func(a, b int) int {

@@ -7,7 +7,7 @@ import (
 )
 
 func TestHillClimbing(t *testing.T) {
-	accept := HillClimbing{}
+	accept := HillClimbing[*testutil.FakeState]{}
 
 	best := testutil.NewFakeState(2)
 	curr := testutil.NewFakeState(2.1)

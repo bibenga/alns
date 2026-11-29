@@ -3,10 +3,14 @@ package maxruntime
 import (
 	"testing"
 	"time"
+
+	"github.com/bibenga/alns/internal/testutil"
 )
 
 func TestMaxRuntime(t *testing.T) {
-	stop := MaxRuntime{MaxRuntime: 100 * time.Millisecond}
+	stop := MaxRuntime[*testutil.FakeState]{
+		MaxRuntime: 100 * time.Millisecond,
+	}
 
 	started := time.Now()
 	for {

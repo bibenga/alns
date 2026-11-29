@@ -1,6 +1,6 @@
 package alns
 
-type Result struct {
-	BestState  State
-	Statistics Statistics
+type Result[S State] struct {
+	Best       S
+	Statistics *Statistics
 }

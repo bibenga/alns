@@ -9,7 +9,7 @@ import (
 )
 
 // The `RouletteWheel` scheme updates operator weights as a convex combination of the current weight, and the new score.
-type RouletteWheel struct {
+type RouletteWheel[S alns.State] struct {
 	scores          [4]float64 // representing the weight updates when the candidate solution results in a new global
 	decay           float64    // operator decay parameter :math:`\theta \in [0, 1]`
 	numDestroy      int        // number of destroy operators
@@ -21,16 +21,16 @@ type RouletteWheel struct {
 	coupledRWeights []float64  // used in Select for caching
 }
 
-var _ alns.OperatorSelectionScheme = &RouletteWheel{}
+var _ alns.OperatorSelectionScheme[alns.State] = &RouletteWheel[alns.State]{}
 
-func NewRouletteWheel(
+func NewRouletteWheel[S alns.State](
 	scores [4]float64,
 	decay float64,
 	numDestroy int,
 	numRepair int,
 	opCoupling [][]bool,
-) (RouletteWheel, error) {
-	r := RouletteWheel{
+) (*RouletteWheel[S], error) {
+	r := RouletteWheel[S]{
 		scores:     scores,
 		decay:      decay,
 		numDestroy: numDestroy,
@@ -50,12 +50,12 @@ func NewRouletteWheel(
 		r.rWeights[i] = 1
 	}
 	if err := r.validate(); err != nil {
-		return RouletteWheel{}, err
+		return nil, err
 	}
-	return r, nil
+	return &r, nil
 }
 
-func (s *RouletteWheel) validate() error {
+func (s *RouletteWheel[S]) validate() error {
 	if min(s.scores[0], s.scores[1], s.scores[2], s.scores[3]) < 0 {
 		return fmt.Errorf("negative scores are not understood")
 	}
@@ -99,7 +99,7 @@ func (s *RouletteWheel) validate() error {
 	return nil
 }
 
-func (s *RouletteWheel) Select(rnd *rand.Rand, best, current alns.State) (int, int, error) {
+func (s *RouletteWheel[S]) Select(rnd *rand.Rand, best, current S) (int, int, error) {
 	if s.opCoupling != nil {
 		// select destroy operator
 		dIdx := math.WeightedRandomIndex(rnd, s.dWeights)
@@ -125,7 +125,7 @@ func (s *RouletteWheel) Select(rnd *rand.Rand, best, current alns.State) (int, i
 	}
 }
 
-func (s *RouletteWheel) Update(candidate alns.State, deleteOpIndx int, repairOpIndx int, outcome alns.Outcome) error {
+func (s *RouletteWheel[S]) Update(candidate S, deleteOpIndx int, repairOpIndx int, outcome alns.Outcome) error {
 	s.dWeights[deleteOpIndx] *= s.decay
 	s.dWeights[deleteOpIndx] += (1 - s.decay) * s.scores[outcome]
 

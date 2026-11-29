@@ -4,6 +4,6 @@ import (
 	"math/rand/v2"
 )
 
-type AcceptanceCriterion interface {
-	Accept(rnd *rand.Rand, best, current, candidate State) (bool, error)
+type AcceptanceCriterion[S State] interface {
+	Accept(rnd *rand.Rand, best, current, candidate S) (bool, error)
 }

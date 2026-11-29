@@ -3,13 +3,14 @@ package multi
 import (
 	"testing"
 
+	"github.com/bibenga/alns/internal/testutil"
 	"github.com/bibenga/alns/stop/maxiterations"
 )
 
 func TestMultipleStoppingCriterions(t *testing.T) {
-	stop := MultipleStoppingCriterions{
-		&maxiterations.MaxIterations{MaxIterations: 10},
-		&maxiterations.MaxIterations{MaxIterations: 20},
+	stop := MultipleStoppingCriterions[*testutil.FakeState]{
+		&maxiterations.MaxIterations[*testutil.FakeState]{MaxIterations: 10},
+		&maxiterations.MaxIterations[*testutil.FakeState]{MaxIterations: 20},
 	}
 
 	i := 0

@@ -16,28 +16,40 @@ import "github.com/bibenga/alns"
 
 ## Exmaple
 ```go
-initSol := NewMyProblemState(...)
 
-destroyOperators := []alns.Operator{destroyOperator1, destroyOperator2}
-repairOperators := []alns.Operator{repairOperator1, repairOperator2}
-
-selector, err := alns.NewRouletteWheel(
-    [4]float64{3, 2, 1, 0.5},
-    0.8,
-    len(destroyOperators),
-    len(repairOperators),
-    nil,
-)
-if err != nil {
-    ...
+type ProblemState struct {
 }
-acceptor := hillclimbing.NewHillClimbing()
-stop := maxiterations.NewMaxIterations(2000)
 
-solver := NewAlns(rnd, destroyOperators, repairOperators)
-if result, err := solver.Iterate(); err != nil {
-    ...
-} else {
-    // do something with result
+func (s *ProblemState) Objective() float64 {
+}
+
+...
+func main() {
+    initSol := NewMyProblemState(...)
+
+    destroyOperators := []alns.Operator[*ProblemState]{destroyOperator1, destroyOperator2}
+    repairOperators := []alns.Operator[*ProblemState]{repairOperator1, repairOperator2}
+
+    selector, err := alns.NewRouletteWhee[*ProblemState](
+        [4]float64{3, 2, 1, 0.5},
+        0.8,
+        len(destroyOperators),
+        len(repairOperators),
+        nil,
+    )
+    if err != nil {
+        ...
+    }
+
+    acceptor := hillclimbing.NewHillClimbing[*ProblemState]()
+
+    stop := maxiterations.NewMaxIterations[*ProblemState](2000)
+
+    solver := NewAlns[*ProblemState](rnd, destroyOperators, repairOperators)
+    if result, err := solver.Iterate(initSol, sel, accept, stop); err != nil {
+        ...
+    } else {
+        // do something with result
+    }
 }
 ```
