@@ -49,7 +49,7 @@ func (a *ALNS[S]) AddDestroyOperator(ops ...Operator[S]) {
 }
 
 func (a *ALNS[S]) AddRepairOperators(ops ...Operator[S]) {
-	a.DestroyOperators = append(a.RepairOperators, ops...)
+	a.RepairOperators = append(a.RepairOperators, ops...)
 }
 
 // def iterate(initial_solution, select, accept, stop)
