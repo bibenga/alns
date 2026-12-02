@@ -122,9 +122,7 @@ func (a *ALNS[S]) Iterate(
 	stats.TotalRuntime = time.Since(started)
 
 	if a.Logger != nil {
-		a.Logger.Info("Finished iterating",
-			"duration", stats.TotalRuntime,
-			"best", best.Objective())
+		a.Logger.Info("Finished iterating", "duration", stats.TotalRuntime, "best", best.Objective())
 	}
 
 	result := Result[S]{
