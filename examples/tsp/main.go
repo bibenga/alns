@@ -84,7 +84,7 @@ func main() {
 	// stop := &maxruntime.MaxRuntime{MaxRuntime: 2 * time.Second}
 	stop := maxiterations.NewMaxIterations[*TspState](2000)
 
-	a := alns.NewAlns(rnd, destroyOperators, repairOperators)
+	a := alns.NewAlnsWithOperators(rnd, destroyOperators, repairOperators)
 
 	result, err := a.Iterate(initSol, sel, accept, stop)
 	if err != nil {

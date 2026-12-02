@@ -27,6 +27,6 @@ func Iterate[S alns.State](
 	}
 	acceptor := hillclimbing.NewHillClimbing[S]()
 	stop := maxiterations.NewMaxIterations[S](maxIterations)
-	solver := alns.NewDefaultAlns[S](destroyOperators, repairOperators)
+	solver := alns.NewDefaultAlnsWithOperators[S](destroyOperators, repairOperators)
 	return solver.Iterate(initial, selector, acceptor, stop)
 }

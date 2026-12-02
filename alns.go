@@ -3,6 +3,7 @@ package alns
 import (
 	"log/slog"
 	"math/rand/v2"
+	"slices"
 	"time"
 )
 
@@ -17,19 +18,38 @@ type ALNS[S State] struct {
 	RepairOperators   []Operator[S]
 }
 
-func NewAlns[S State](rnd *rand.Rand, dOps, rOps []Operator[S]) *ALNS[S] {
+func NewAlns[S State](rnd *rand.Rand) *ALNS[S] {
 	return &ALNS[S]{
 		Logger:            nil,
 		Rnd:               rnd,
 		CollectObjectives: false,
 		Listener:          nil,
-		DestroyOperators:  dOps,
-		RepairOperators:   rOps,
+		DestroyOperators:  nil,
+		RepairOperators:   nil,
 	}
 }
 
-func NewDefaultAlns[S State](dOps, rOps []Operator[S]) *ALNS[S] {
-	return NewAlns(RuntimeRand, dOps, rOps)
+func NewAlnsWithOperators[S State](rnd *rand.Rand, dOps, rOps []Operator[S]) *ALNS[S] {
+	return &ALNS[S]{
+		Logger:            nil,
+		Rnd:               rnd,
+		CollectObjectives: false,
+		Listener:          nil,
+		DestroyOperators:  slices.Clone(dOps),
+		RepairOperators:   slices.Clone(rOps),
+	}
+}
+
+func NewDefaultAlnsWithOperators[S State](dOps, rOps []Operator[S]) *ALNS[S] {
+	return NewAlnsWithOperators(RuntimeRand, dOps, rOps)
+}
+
+func (a *ALNS[S]) AddDestroyOperator(ops ...Operator[S]) {
+	a.DestroyOperators = append(a.DestroyOperators, ops...)
+}
+
+func (a *ALNS[S]) AddRepairOperators(ops ...Operator[S]) {
+	a.DestroyOperators = append(a.RepairOperators, ops...)
 }
 
 // def iterate(initial_solution, select, accept, stop)
