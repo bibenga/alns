@@ -7,8 +7,6 @@ import (
 	"time"
 )
 
-type Listener[S State] func(outcome Outcome, cand S) error
-
 type ALNS[S State] struct {
 	Logger            *slog.Logger
 	Rnd               *rand.Rand
