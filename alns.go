@@ -52,7 +52,6 @@ func (a *ALNS[S]) AddRepairOperators(ops ...Operator[S]) {
 	a.RepairOperators = append(a.RepairOperators, ops...)
 }
 
-// def iterate(initial_solution, select, accept, stop)
 func (a *ALNS[S]) Iterate(
 	initSol S,
 	selectOp OperatorSelectionScheme[S],
