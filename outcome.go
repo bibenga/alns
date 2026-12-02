@@ -4,7 +4,7 @@ import (
 	"fmt"
 )
 
-type Outcome int
+type Outcome uint8
 
 const (
 	Best   Outcome = iota // Candidate solution is a new global best
