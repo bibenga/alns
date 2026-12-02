@@ -17,7 +17,7 @@ func newStatistics(numDestroy, numRepair int) *Statistics {
 	return &Statistics{
 		IterationCount:        0,
 		TotalRuntime:          0,
-		Objectives:            make([]ObjectiveRecord, 0, 128),
+		Objectives:            nil,
 		DestroyOperatorCounts: make([]OperatorCounts, numDestroy),
 		RepairOperatorCounts:  make([]OperatorCounts, numRepair),
 	}
